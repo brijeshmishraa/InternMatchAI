@@ -1,0 +1,42 @@
+# Render Blueprint — one-click deploy of Postgres + FastAPI backend.
+# Docs: https://render.com/docs/blueprint-spec
+#
+# The AI microservice (embeddings) uses torch and is heavy for the free 512MB
+# tier — deploy it separately if you need semantic search (see docs). The app
+# degrades gracefully without it (skill-based matching still works).
+
+databases:
+  - name: internmatch-db
+    databaseName: internmatch
+    plan: free
+
+services:
+  # ── FastAPI backend ──────────────────────────────────────────
+  - type: web
+    name: internmatch-backend
+    runtime: docker
+    plan: free
+    dockerfilePath: ./docker/backend.Dockerfile
+    dockerContext: ./backend
+    dockerCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL # auto-wired from the database above
+        fromDatabase:
+          name: internmatch-db
+          property: connectionString
+      - key: SECRET_KEY # auto-generated random secret
+        generateValue: true
+      - key: ENVIRONMENT
+        value: production
+      - key: DEBUG
+        value: "false"
+      # ↓↓↓ You set these in the Render dashboard (Environment tab) ↓↓↓
+      - key: ALLOWED_ORIGINS # e.g. https://your-app.vercel.app
+        sync: false
+      - key: GEMINI_API_KEY # your AI Studio key (AQ... or AIza...)
+        sync: false
+      - key: GOOGLE_CLIENT_ID # your Google OAuth client id
+        sync: false
+      - key: AI_SERVICE_URL # optional: the ai-service URL, if you deploy it
+        sync: false

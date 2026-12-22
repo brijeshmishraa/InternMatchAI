@@ -1,0 +1,169 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* ── Light theme (default): clean government-portal aesthetic ── */
+    --background: 210 40% 98%;
+    --foreground: 222 47% 16%;
+
+    --surface: 0 0% 100%;
+
+    --muted: 210 40% 96%;
+    --muted-foreground: 215 18% 47%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 16%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 16%;
+
+    --border: 214 32% 91%;
+    --input: 214 32% 88%;
+
+    /* Blue #0F4C81 */
+    --primary: 207 79% 28%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 210 40% 96%;
+    --secondary-foreground: 207 79% 28%;
+
+    /* Saffron #FF9933 */
+    --saffron: 30 100% 60%;
+    --saffron-foreground: 25 60% 18%;
+
+    /* Green #138808 */
+    --success: 115 89% 28%;
+    --success-foreground: 0 0% 100%;
+
+    --accent: 207 70% 95%;
+    --accent-foreground: 207 79% 28%;
+
+    --destructive: 0 72% 48%;
+    --destructive-foreground: 0 0% 100%;
+
+    --ring: 207 79% 28%;
+
+    --radius: 1rem;
+  }
+
+  .dark {
+    --background: 222 47% 8%;
+    --foreground: 210 40% 96%;
+
+    --surface: 222 40% 12%;
+
+    --muted: 217 33% 17%;
+    --muted-foreground: 215 20% 65%;
+
+    --popover: 222 47% 11%;
+    --popover-foreground: 210 40% 96%;
+
+    --card: 222 44% 11%;
+    --card-foreground: 210 40% 96%;
+
+    --border: 217 33% 22%;
+    --input: 217 33% 24%;
+
+    --primary: 205 78% 55%;
+    --primary-foreground: 222 47% 11%;
+
+    --secondary: 217 33% 17%;
+    --secondary-foreground: 210 40% 96%;
+
+    --saffron: 30 100% 62%;
+    --saffron-foreground: 25 60% 12%;
+
+    --success: 115 55% 48%;
+    --success-foreground: 222 47% 11%;
+
+    --accent: 217 33% 20%;
+    --accent-foreground: 210 40% 96%;
+
+    --destructive: 0 63% 50%;
+    --destructive-foreground: 0 0% 100%;
+
+    --ring: 205 78% 55%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-heading;
+  }
+  /* Accessible focus rings */
+  :focus-visible {
+    @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
+  }
+}
+
+@layer components {
+  /* Tricolor accent bar — subtle nod to a national portal */
+  .tricolor-bar {
+    background: linear-gradient(
+      90deg,
+      hsl(var(--saffron)) 0%,
+      hsl(var(--saffron)) 33.33%,
+      #ffffff 33.33%,
+      #ffffff 66.66%,
+      hsl(var(--success)) 66.66%,
+      hsl(var(--success)) 100%
+    );
+  }
+
+  .container-page {
+    @apply container mx-auto px-4 sm:px-6 lg:px-8;
+  }
+
+  /* Grid backdrop used on hero sections */
+  .grid-backdrop {
+    background-image: linear-gradient(
+        to right,
+        rgba(15, 76, 129, 0.05) 1px,
+        transparent 1px
+      ),
+      linear-gradient(to bottom, rgba(15, 76, 129, 0.05) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+  /* Skeleton shimmer */
+  .skeleton-shimmer::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(255, 255, 255, 0.6),
+      transparent
+    );
+  }
+  .dark .skeleton-shimmer::after {
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(255, 255, 255, 0.06),
+      transparent
+    );
+  }
+}
