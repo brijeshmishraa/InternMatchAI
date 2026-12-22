@@ -39,6 +39,7 @@ async def _build_profile_response(
     # Merge skills from active resume if present
     from app.models.resume import Resume, ResumeSkill
     from sqlalchemy.orm import selectinload
+
     res_res = await db.execute(
         select(Resume)
         .where(Resume.user_id == current_user.id, Resume.is_active.is_(True))

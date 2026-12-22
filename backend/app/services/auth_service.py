@@ -60,7 +60,9 @@ class AuthService:
         await self._db.commit()
         await self._db.refresh(user)
 
-        logger.info(f"New user registered: {user.email} (id={user.id}, role={user.role})")
+        logger.info(
+            f"New user registered: {user.email} (id={user.id}, role={user.role})"
+        )
         return user
 
     async def login(self, email: str, password: str) -> tuple[User, str]:

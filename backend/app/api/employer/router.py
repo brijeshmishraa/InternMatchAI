@@ -7,7 +7,7 @@ import uuid
 from typing import List, Optional
 from pydantic import BaseModel
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
@@ -16,11 +16,9 @@ from app.core.dependencies import CurrentEmployer
 from app.core.exceptions import http_400, http_403, http_404
 from app.database import get_db
 from app.models.application import Application
-from app.models.internship import Internship, InternshipSkill
+from app.models.internship import Internship
 from app.models.notification import Notification
 from app.models.resume import Resume, ResumeSkill
-from app.models.student_profile import StudentProfile
-from app.models.user import User
 from app.schemas.internship import (
     InternshipCreate,
     InternshipResponse,
@@ -143,9 +141,7 @@ async def list_employer_internships(
     for i in internships:
         # Get applicant count for each internship
         cnt_res = await db.execute(
-            select(func.count(Application.id)).where(
-                Application.internship_id == i.id
-            )
+            select(func.count(Application.id)).where(Application.internship_id == i.id)
         )
         cnt = cnt_res.scalar_one() or 0
 
@@ -168,7 +164,7 @@ async def create_employer_internship(
     db: AsyncSession = Depends(get_db),
 ) -> InternshipResponse:
     """Create a new internship listing owned by the current employer.
-    
+
     The employer_id is ALWAYS set from current_employer.id and client values are ignored.
     """
     data = payload.model_dump()
@@ -204,9 +200,7 @@ async def get_employer_internship(
     db: AsyncSession = Depends(get_db),
 ) -> EmployerInternshipItem:
     """Fetch an internship owned by current employer. Returns 403 if owned by another employer."""
-    result = await db.execute(
-        select(Internship).where(Internship.id == internship_id)
-    )
+    result = await db.execute(select(Internship).where(Internship.id == internship_id))
     internship = result.scalar_one_or_none()
     if not internship:
         raise http_404(f"Internship {internship_id} not found.")
@@ -238,9 +232,7 @@ async def update_employer_internship(
     db: AsyncSession = Depends(get_db),
 ) -> InternshipResponse:
     """Update an internship owned by current employer. Rejects ownership changes."""
-    result = await db.execute(
-        select(Internship).where(Internship.id == internship_id)
-    )
+    result = await db.execute(select(Internship).where(Internship.id == internship_id))
     internship = result.scalar_one_or_none()
     if not internship:
         raise http_404(f"Internship {internship_id} not found.")
@@ -271,9 +263,7 @@ async def close_employer_internship(
     db: AsyncSession = Depends(get_db),
 ) -> InternshipResponse:
     """Deactivate (close) an internship owned by current employer."""
-    result = await db.execute(
-        select(Internship).where(Internship.id == internship_id)
-    )
+    result = await db.execute(select(Internship).where(Internship.id == internship_id))
     internship = result.scalar_one_or_none()
     if not internship:
         raise http_404(f"Internship {internship_id} not found.")
@@ -298,9 +288,7 @@ async def delete_employer_internship(
     db: AsyncSession = Depends(get_db),
 ) -> None:
     """Delete an internship owned by current employer."""
-    result = await db.execute(
-        select(Internship).where(Internship.id == internship_id)
-    )
+    result = await db.execute(select(Internship).where(Internship.id == internship_id))
     internship = result.scalar_one_or_none()
     if not internship:
         raise http_404(f"Internship {internship_id} not found.")
@@ -327,9 +315,7 @@ async def get_internship_applicants(
 ) -> ApplicantListResponse:
     """List all applicants for an internship owned by current employer."""
     # Verify internship exists and check ownership
-    res_int = await db.execute(
-        select(Internship).where(Internship.id == internship_id)
-    )
+    res_int = await db.execute(select(Internship).where(Internship.id == internship_id))
     internship = res_int.scalar_one_or_none()
     if not internship:
         raise http_404(f"Internship {internship_id} not found.")
@@ -357,9 +343,7 @@ async def get_internship_applicants(
         res_res = await db.execute(
             select(Resume)
             .where(Resume.user_id == app.user_id, Resume.is_active.is_(True))
-            .options(
-                selectinload(Resume.resume_skills).selectinload(ResumeSkill.skill)
-            )
+            .options(selectinload(Resume.resume_skills).selectinload(ResumeSkill.skill))
             .order_by(Resume.created_at.desc())
         )
         resume = res_res.scalars().first()
@@ -428,18 +412,29 @@ async def update_applicant_status(
     if not application:
         raise http_404(f"Application {application_id} not found.")
 
-    if not application.internship or application.internship.employer_id != current_employer.id:
+    if (
+        not application.internship
+        or application.internship.employer_id != current_employer.id
+    ):
         raise http_403("You are not authorized to update status for this application.")
 
     new_status = payload.status.strip().lower()
     if new_status not in ("applied", "pending", "shortlisted", "rejected"):
-        raise http_400(f"Invalid status '{payload.status}'. Allowed: applied, shortlisted, rejected.")
+        raise http_400(
+            f"Invalid status '{payload.status}'. Allowed: applied, shortlisted, rejected."
+        )
 
-    db_status = "SHORTLISTED" if new_status == "shortlisted" else ("REJECTED" if new_status == "rejected" else "PENDING")
+    db_status = (
+        "SHORTLISTED"
+        if new_status == "shortlisted"
+        else ("REJECTED" if new_status == "rejected" else "PENDING")
+    )
     application.status = db_status
 
     # Notify student
-    role_title = application.internship.title if application.internship else "Internship"
+    role_title = (
+        application.internship.title if application.internship else "Internship"
+    )
     company = application.internship.company if application.internship else "Employer"
     status_disp = new_status.capitalize()
 
@@ -460,7 +455,9 @@ async def update_applicant_status(
         .order_by(Resume.created_at.desc())
     )
     resume = res_res.scalars().first()
-    skills = [rs.skill.name for rs in (resume.resume_skills if resume else []) if rs.skill]
+    skills = [
+        rs.skill.name for rs in (resume.resume_skills if resume else []) if rs.skill
+    ]
 
     return ApplicantItem(
         application_id=application.id,

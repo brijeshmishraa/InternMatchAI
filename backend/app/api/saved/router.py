@@ -6,6 +6,7 @@ import uuid
 
 from fastapi import APIRouter, Depends
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -21,9 +22,6 @@ from app.schemas.saved_internship import (
 )
 
 router = APIRouter(prefix="/saved", tags=["Saved Internships"])
-
-
-from sqlalchemy.exc import IntegrityError
 
 
 @router.get(
